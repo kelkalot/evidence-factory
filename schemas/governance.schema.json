@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "governance.schema.json",
+  "title": "Governance input file",
+  "description": "Schema for governance JSON files in the governance/ directory. Each file must have a schema_version, non-empty title, and non-empty body.",
+  "type": "object",
+  "required": ["schema_version", "title", "body"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1"],
+      "description": "Schema version identifier. Currently only '1' is recognized."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable title of the governance input."
+    },
+    "body": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Substantive governance content. Must be at least 20 characters to prevent placeholder-only entries."
+    }
+  },
+  "additionalProperties": false
+}

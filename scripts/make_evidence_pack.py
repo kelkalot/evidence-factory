@@ -1,6 +1,69 @@
-import argparse, hashlib, json, os, shutil, tarfile
+import argparse, hashlib, json, os, shutil, sys, tarfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+# Resolve schemas/ relative to repo root (one level up from scripts/)
+_SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schemas"
+
+
+def _load_schema(name: str) -> dict:
+    """Load a JSON schema from the schemas/ directory."""
+    path = _SCHEMA_DIR / name
+    if not path.exists():
+        raise FileNotFoundError(f"schema not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_governance_file(path: Path) -> list[str]:
+    """Validate a governance JSON file against schemas/governance.schema.json.
+
+    Returns a list of error strings (empty = valid).
+    """
+    schema = _load_schema("governance.schema.json")
+    errors: list[str] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        return [f"{path.name}: failed to read/parse: {exc}"]
+
+    if not isinstance(data, dict):
+        return [f"{path.name}: expected JSON object, got {type(data).__name__}"]
+
+    # Check required keys
+    for key in schema.get("required", []):
+        if key not in data:
+            errors.append(f"{path.name}: missing required field '{key}'")
+
+    # Check types and constraints
+    props = schema.get("properties", {})
+    for key, spec in props.items():
+        if key not in data:
+            continue
+        val = data[key]
+        if spec.get("type") == "string":
+            if not isinstance(val, str):
+                errors.append(f"{path.name}: field '{key}' must be a string")
+                continue
+            min_len = spec.get("minLength", 0)
+            if len(val) < min_len:
+                errors.append(
+                    f"{path.name}: field '{key}' too short "
+                    f"({len(val)} < {min_len} chars)"
+                )
+            if "enum" in spec and val not in spec["enum"]:
+                errors.append(
+                    f"{path.name}: field '{key}' must be one of "
+                    f"{spec['enum']}, got '{val}'"
+                )
+
+    # Check for unexpected keys
+    if schema.get("additionalProperties") is False:
+        allowed = set(props.keys())
+        extra = set(data.keys()) - allowed
+        if extra:
+            errors.append(f"{path.name}: unexpected fields: {sorted(extra)}")
+
+    return errors
 
 
 def sha256_file(path: Path) -> str:
@@ -43,7 +106,15 @@ def main() -> None:
     # copy eval
     shutil.copy2(build_dir / "eval.json", evidence_dir / "eval.json")
 
-    # copy governance (these are your governance artifacts)
+    # validate and copy governance (these are your governance artifacts)
+    gov_errors: list[str] = []
+    for gf in sorted(governance_dir.glob("*.json")):
+        gov_errors.extend(validate_governance_file(gf))
+    if gov_errors:
+        print("Governance validation failed:", file=sys.stderr)
+        for e in gov_errors:
+            print(f"  - {e}", file=sys.stderr)
+        sys.exit(1)
     shutil.copytree(governance_dir, evidence_dir / "governance")
 
     # NOTE: SBOM and Trivy outputs are expected to already exist in evidence_dir root
