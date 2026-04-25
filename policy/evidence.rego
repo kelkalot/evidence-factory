@@ -6,6 +6,7 @@ required := {
   "eval.json",
   "model/model.joblib",
   "model/train_meta.json",
+  "model/test_set.npz",
   "governance/intended-purpose.json",
   "governance/human-oversight.json",
   "governance/data-governance.json",
