@@ -18,6 +18,11 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",
 ]
+dependencies = [
+    "numpy",
+    "scikit-learn",
+    "joblib",
+]
 
 [project.optional-dependencies]
 dev = [

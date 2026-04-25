@@ -36,13 +36,13 @@ def _minimal_build_dir(build_dir: Path, repo_root: Path) -> None:
     """Create minimal build artifacts by running train.py and eval.py."""
     build_dir.mkdir(parents=True, exist_ok=True)
     _run(
-        [sys.executable, str(repo_root / "src" / "train.py"), "--out-dir", str(build_dir), "--seed", "42"],
+        [sys.executable, str(repo_root / "evidence_factory" / "train.py"), "--out-dir", str(build_dir), "--seed", "42"],
         repo_root,
     )
     _run(
         [
             sys.executable,
-            str(repo_root / "src" / "eval.py"),
+            str(repo_root / "evidence_factory" / "eval.py"),
             "--build-dir",
             str(build_dir),
             "--out",

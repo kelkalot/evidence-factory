@@ -30,10 +30,10 @@ jobs:
           python -m pytest tests/ -v
 
       - name: Train
-        run: python src/train.py --out-dir build --seed 42
+        run: python evidence_factory/train.py --out-dir build --seed 42
 
       - name: Eval
-        run: python src/eval.py --build-dir build --out build/eval.json
+        run: python evidence_factory/eval.py --build-dir build --out build/eval.json
 
       - name: Prepare evidence directory
         run: mkdir -p evidence

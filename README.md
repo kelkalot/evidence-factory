@@ -32,7 +32,7 @@ This PoC uses a low-risk, decision-support scenario with synthetic data. The ML 
 
 ## Repository layout
 
-- `src/` — training + evaluation code
+- `evidence_factory/` — training + evaluation code (installable package)
 - `scripts/` — evidence assembly utilities
 - `governance/` — **governance inputs** (JSON; bundled + hashed + gated)
 - `policy/` — OPA/Rego policies executed by Conftest
@@ -153,7 +153,7 @@ Tests are prioritized where the value proposition lives: evidence assembly and p
 - **Evidence pack** — Tests for `scripts/make_evidence_pack.py` (and equivalent logic) should assert that the manifest covers exactly the expected files (required governance files, model artifacts, eval report, and when present SBOM/Trivy). That protects the evidence-assembly contract.
 - **Policy** — Rego/Conftest tests for `policy/evidence.rego` ensure gates are not silently broken by refactors; policy is the main enforcement surface.
 
-The ML code in `src/` (train + eval) is a minimal placeholder so the pipeline has model artifacts to bundle. Tests for train determinism or eval report schema are optional contract tests for that placeholder behavior; they are not the primary testing focus.
+The ML code in `evidence_factory/` (train + eval) is a minimal placeholder so the pipeline has model artifacts to bundle. Tests for train determinism or eval report schema are optional contract tests for that placeholder behavior; they are not the primary testing focus.
 
 **Run tests locally:** `pip install -r requirements-dev.txt` then `python -m pytest tests/ -v`. Policy unit tests: `conftest verify --policy policy` (requires [Conftest](https://www.conftest.dev/)).
 
@@ -173,8 +173,8 @@ source .venv/bin/activate
 #   .venv\Scripts\activate
 pip install -r requirements.txt
 
-python src/train.py --out-dir build --seed 42
-python src/eval.py --build-dir build --out build/eval.json
+python evidence_factory/train.py --out-dir build --seed 42
+python evidence_factory/eval.py --build-dir build --out build/eval.json
 python scripts/make_evidence_pack.py --build-dir build --evidence-dir evidence --out-tgz evidence/evidence-pack.tgz
 ```
 

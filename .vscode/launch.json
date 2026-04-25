@@ -5,7 +5,7 @@
       "name": "Train",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/src/train.py",
+      "program": "${workspaceFolder}/evidence_factory/train.py",
       "args": ["--out-dir", "build", "--seed", "42"],
       "cwd": "${workspaceFolder}"
     },
@@ -13,7 +13,7 @@
       "name": "Eval",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/src/eval.py",
+      "program": "${workspaceFolder}/evidence_factory/eval.py",
       "args": ["--build-dir", "build", "--out", "build/eval.json"],
       "cwd": "${workspaceFolder}"
     },
