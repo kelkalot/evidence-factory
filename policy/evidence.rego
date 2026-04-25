@@ -28,6 +28,7 @@ deny contains msg if {
 }
 
 deny contains msg if {
+  input.git_sha  # only enforce CI artifacts when manifest was produced by CI
   some p in required_ci
   not (p in files)
   msg := sprintf("missing required CI file: %s", [p])
