@@ -1,4 +1,8 @@
-import argparse, hashlib, json, os, shutil, tarfile
+import argparse
+import hashlib
+import json
+import shutil
+import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,8 +21,14 @@ def main() -> None:
     ap.add_argument("--governance-dir", default="governance")
     ap.add_argument("--evidence-dir", default="evidence")
     ap.add_argument("--out-tgz", default="evidence/evidence-pack.tgz")
-    ap.add_argument("--git-sha", default=None, help="Git commit SHA (e.g. from CI); omitted if not set")
-    ap.add_argument("--ci-run-url", default=None, help="URL of the CI run that produced this pack; omitted if not set")
+    ap.add_argument(
+        "--git-sha", default=None,
+        help="Git commit SHA (e.g. from CI); omitted if not set",
+    )
+    ap.add_argument(
+        "--ci-run-url", default=None,
+        help="URL of the CI run that produced this pack; omitted if not set",
+    )
     args = ap.parse_args()
 
     build_dir = Path(args.build_dir)

@@ -24,10 +24,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Install dev deps and run tests
-        run: |
-          pip install -r requirements-dev.txt
-          python -m pytest tests/ -v
+      - name: Install dev deps
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (Ruff)
+        run: python -m ruff check .
+
+      - name: Tests (pytest)
+        run: python -m pytest tests/ -v
 
       - name: Train
         run: python src/train.py --out-dir build --seed 42

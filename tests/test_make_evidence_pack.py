@@ -6,8 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Required evidence paths (policy/evidence.rego required set + model/test_set.npz from script)
@@ -36,7 +34,10 @@ def _minimal_build_dir(build_dir: Path, repo_root: Path) -> None:
     """Create minimal build artifacts by running train.py and eval.py."""
     build_dir.mkdir(parents=True, exist_ok=True)
     _run(
-        [sys.executable, str(repo_root / "src" / "train.py"), "--out-dir", str(build_dir), "--seed", "42"],
+        [
+            sys.executable, str(repo_root / "src" / "train.py"),
+            "--out-dir", str(build_dir), "--seed", "42",
+        ],
         repo_root,
     )
     _run(
@@ -201,5 +202,6 @@ def test_manifest_hashes_match_file_contents(tmp_path: Path) -> None:
         assert file_path.exists(), f"manifest references non-existent file: {entry['path']}"
         actual_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
         assert actual_hash == entry["sha256"], (
-            f"hash mismatch for {entry['path']}: manifest says {entry['sha256']}, file is {actual_hash}"
+            f"hash mismatch for {entry['path']}: "
+            f"manifest says {entry['sha256']}, file is {actual_hash}"
         )

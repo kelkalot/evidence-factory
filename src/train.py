@@ -1,12 +1,17 @@
-import argparse, json, os, platform, subprocess, sys
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
 from datetime import datetime, timezone
 
+import joblib
 import numpy as np
 from sklearn.datasets import make_classification
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-import joblib
 
 
 def main() -> None:
