@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "train_meta.schema.json",
+  "title": "Training metadata",
+  "description": "Schema for train_meta.json produced by train.py. Records training configuration, dataset provenance, and environment for reproducibility.",
+  "type": "object",
+  "required": ["schema_version", "created_utc", "seed", "dataset", "artifacts"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1"]
+    },
+    "created_utc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 UTC timestamp of training run."
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Random seed used for reproducibility."
+    },
+    "dataset": {
+      "type": "object",
+      "required": ["type", "n_samples", "n_features"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_samples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_features": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "properties": {
+        "python": { "type": "string" },
+        "platform": { "type": "string" }
+      }
+    },
+    "dependency_versions": {
+      "description": "List of pip freeze output lines, or null if unavailable."
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["model_path"],
+      "properties": {
+        "model_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path to the serialized model file."
+        }
+      }
+    },
+    "test_set": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "n_samples": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

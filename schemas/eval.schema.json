@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eval.schema.json",
+  "title": "Evaluation report",
+  "description": "Schema for eval.json produced by eval.py. Links evaluation metrics to a specific model artifact via content-addressable hash.",
+  "type": "object",
+  "required": ["schema_version", "created_utc", "model_artifact", "train_meta_artifact", "model_sha256", "metrics", "n_test"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1"]
+    },
+    "created_utc": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 UTC timestamp of evaluation run."
+    },
+    "model_artifact": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path to the model artifact within the evidence bundle."
+    },
+    "train_meta_artifact": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path to the train metadata artifact within the evidence bundle."
+    },
+    "model_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "description": "SHA-256 hash of the model artifact for content-addressable linking."
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["accuracy", "roc_auc"],
+      "properties": {
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "roc_auc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "n_test": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of test samples used for evaluation."
+    }
+  }
+}
